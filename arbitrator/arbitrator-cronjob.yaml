@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: carbon-arbitrator
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: default
+          restartPolicy: Never
+          containers:
+            - name: arbitrator
+              image: green-arbitrator
+              imagePullPolicy: Never
+              env:
+                - name: API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: electric-api-key
+                      key: API_KEY
+              volumeMounts:
+                - name: data-volume
+                  mountPath: /data
+          volumes:
+            - name: data-volume
+              persistentVolumeClaim:
+                claimName: green-shared-pvc
